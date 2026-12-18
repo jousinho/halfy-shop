@@ -9,6 +9,8 @@ services:
         autoconfigure: true
         bind:
             string $uploadsDir: '%uploads_dir%'
+            string $analyticsSecret: '%env(APP_SECRET)%'
+            string $geoIpDatabasePath: '%kernel.project_dir%/var/geoip/GeoLite2-Country.mmdb'
 
     App\:
         resource: '../src/'
@@ -46,6 +48,18 @@ services:
     App\Infrastructure\Http\Controller\Public\AboutController:
         arguments:
             $contactEmail: '%env(CONTACT_EMAIL)%'
+
+    App\Domain\Analytics\Repository\PageViewRepository:
+        alias: App\Infrastructure\Persistence\Doctrine\DoctrinePageViewRepository
+
+    App\Domain\Analytics\Repository\ArtworkInteractionRepository:
+        alias: App\Infrastructure\Persistence\Doctrine\DoctrineArtworkInteractionRepository
+
+    App\Application\Analytics\Shared\AnalyticsReadModel:
+        alias: App\Infrastructure\Persistence\Doctrine\DbalAnalyticsReadModel
+
+    App\Application\Analytics\Shared\GeoIpLocator:
+        alias: App\Infrastructure\Geo\MaxMindGeoIpLocator
 
     App\Domain\Setting\Repository\SettingRepository:
         alias: App\Infrastructure\Persistence\Doctrine\DoctrineSettingRepository

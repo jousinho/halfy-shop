@@ -1,0 +1,221 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Estadísticas{% endblock %}
+
+{% macro artworks_table(rows, emptyText) %}
+    {% if rows is empty %}
+        <p class="admin-empty">{{ emptyText }}</p>
+    {% else %}
+        <table class="admin-table stats-table">
+            <thead>
+                <tr><th></th><th>Obra</th><th class="num">Veces</th><th class="num">Personas</th><th class="num">De Instagram</th></tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td class="stats-thumb">
+                        {% if row.imageFilename %}<img src="/uploads/artworks/{{ row.imageFilename }}" alt="" loading="lazy">{% endif %}
+                    </td>
+                    <td>{{ row.title ?? 'Obra eliminada' }}</td>
+                    <td class="num">{{ row.interactions }}</td>
+                    <td class="num">{{ row.visitors }}</td>
+                    <td class="num">{{ row.instagramVisitors }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endmacro %}
+
+{% macro share_table(rows, labelKey, labelFilter, emptyText) %}
+    {% if rows is empty %}
+        <p class="admin-empty">{{ emptyText }}</p>
+    {% else %}
+        <table class="admin-table stats-table">
+            <tbody>
+                {% for row in rows %}
+                {% set raw = attribute(row, labelKey) %}
+                <tr>
+                    <td>
+                        {% if labelFilter == 'source' %}{{ raw|traffic_source_label }}
+                        {% elseif labelFilter == 'device' %}{{ raw|device_label }}
+                        {% elseif labelFilter == 'country' %}{{ raw|country_name }}
+                        {% else %}{{ raw }}{% endif %}
+                        <div class="stats-share"><span style="width: {{ row.share }}%"></span></div>
+                    </td>
+                    <td class="num">{{ row.visitors }}</td>
+                    <td class="num stats-muted">{{ row.share|number_format(1, ',', '.') }} %</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+    {% set range = stats.range %}
+    {% set fromStr = range.from|date('Y-m-d') %}
+    {% set toStr = range.to|date('Y-m-d') %}
+    {% set todayStr = today|date('Y-m-d') %}
+    {% set yesterdayStr = today|date_modify('-1 day')|date('Y-m-d') %}
+    {% set summary = stats.summary %}
+
+    <div class="admin-page-header">
+        <h1>Estadísticas</h1>
+        <div class="stats-refresh">
+            <span class="stats-muted">Actualizado a las {{ "now"|date('H:i:s') }}</span>
+            <a href="{{ path('admin_stats', {from: fromStr, to: toStr}) }}" class="btn btn--secondary stats-refresh__button">↻ Actualizar</a>
+        </div>
+    </div>
+
+    <form method="get" action="{{ path('admin_stats') }}" class="stats-filter">
+        <label>Desde <input type="date" name="from" value="{{ fromStr }}" max="{{ todayStr }}" required></label>
+        <label>Hasta <input type="date" name="to" value="{{ toStr }}" max="{{ todayStr }}" required></label>
+        <button type="submit" class="btn btn--primary btn--sm">Ver</button>
+        <span class="stats-filter__shortcuts">
+            <a href="{{ path('admin_stats', {from: todayStr, to: todayStr}) }}" class="{{ fromStr == todayStr and toStr == todayStr ? 'is-active' }}">Hoy</a>
+            <a href="{{ path('admin_stats', {from: yesterdayStr, to: yesterdayStr}) }}" class="{{ fromStr == yesterdayStr and toStr == yesterdayStr ? 'is-active' }}">Ayer</a>
+            {% for days in [7, 30] %}
+                {% set shortcutFrom = today|date_modify('-' ~ (days - 1) ~ ' days')|date('Y-m-d') %}
+                <a href="{{ path('admin_stats', {from: shortcutFrom, to: todayStr}) }}" class="{{ fromStr == shortcutFrom and toStr == todayStr ? 'is-active' }}">{{ days }} días</a>
+            {% endfor %}
+        </span>
+    </form>
+
+    <div class="stats-kpis">
+        <div class="stats-kpi">
+            <span class="stats-kpi__value">{{ summary.visitors }}</span>
+            <span class="stats-kpi__label">Visitantes</span>
+        </div>
+        <div class="stats-kpi stats-kpi--instagram">
+            <span class="stats-kpi__value">{{ summary.instagramVisitors }} <small>({{ summary.instagramShare|number_format(0, ',', '.') }} %)</small></span>
+            <span class="stats-kpi__label">Desde Instagram</span>
+        </div>
+        <div class="stats-kpi">
+            <span class="stats-kpi__value">{{ summary.pageViews }}</span>
+            <span class="stats-kpi__label">Páginas vistas</span>
+        </div>
+        <div class="stats-kpi">
+            <span class="stats-kpi__value">{{ summary.pagesPerVisit|number_format(1, ',', '.') }}</span>
+            <span class="stats-kpi__label">Páginas por visitante</span>
+        </div>
+        <div class="stats-kpi">
+            <span class="stats-kpi__value">{{ summary.artworkOpens }}</span>
+            <span class="stats-kpi__label">Obras abiertas</span>
+        </div>
+        <div class="stats-kpi">
+            <span class="stats-kpi__value">{{ summary.shopClicks }}</span>
+            <span class="stats-kpi__label">Clics a la tienda</span>
+        </div>
+    </div>
+
+    <section class="stats-card">
+        <div class="stats-card__header">
+            {% if stats.timelineGranularity == 'hour' %}
+                <h2>{{ range.from|date('d/m/Y') }} · visitantes por hora de llegada</h2>
+                <a href="{{ path('admin_stats', {from: range.from|date_modify('-6 days')|date('Y-m-d'), to: toStr}) }}">← Ver la semana</a>
+            {% else %}
+                <h2>Visitantes por día</h2>
+                <span class="stats-muted">Pulsa un día para verlo por horas</span>
+            {% endif %}
+        </div>
+        <div class="stats-legend">
+            <span class="stats-legend__item stats-legend__item--instagram">Instagram</span>
+            <span class="stats-legend__item stats-legend__item--other">Resto</span>
+        </div>
+
+        {% set maxVisitors = max(stats.maxTimelineVisitors, 1) %}
+        <div class="stats-chart stats-chart--{{ stats.timelineGranularity }}" style="--points: {{ stats.timeline|length }}">
+            {% for point in stats.timeline %}
+                {% set title = point.label ~ ': ' ~ point.visitors ~ ' visitantes (' ~ point.instagramVisitors ~ ' de Instagram), ' ~ point.pageViews ~ ' páginas' %}
+                {% set bar %}
+                    <span class="stats-chart__track">
+                        <span class="stats-chart__value">{{ point.visitors > 0 ? point.visitors }}</span>
+                        <span class="stats-chart__stack" style="height: {{ (point.visitors / maxVisitors * 85)|round(1) }}%">
+                            <span class="stats-chart__other" style="flex-grow: {{ point.visitors - point.instagramVisitors }}"></span>
+                            <span class="stats-chart__instagram" style="flex-grow: {{ point.instagramVisitors }}"></span>
+                        </span>
+                    </span>
+                    <span class="stats-chart__label">{{ point.label }}</span>
+                {% endset %}
+                {% if stats.timelineGranularity == 'day' %}
+                    <a class="stats-chart__bar" href="{{ path('admin_stats', {from: point.key, to: point.key}) }}" title="{{ title }}">{{ bar }}</a>
+                {% else %}
+                    <div class="stats-chart__bar" title="{{ title }}">{{ bar }}</div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="stats-grid">
+        <section class="stats-card">
+            <h2>¿De dónde vienen?</h2>
+            {{ _self.share_table(stats.sources, 'source', 'source', 'Sin visitas en este periodo.') }}
+        </section>
+
+        <section class="stats-card">
+            <h2>Webs de procedencia</h2>
+            {% if stats.referrers is empty %}
+                <p class="admin-empty">Ninguna web ha enviado visitas en este periodo.</p>
+            {% else %}
+                <table class="admin-table stats-table">
+                    <tbody>
+                        {% for row in stats.referrers %}
+                        <tr>
+                            <td>{{ row.host }} <span class="stats-muted">· {{ row.source|traffic_source_label }}</span></td>
+                            <td class="num">{{ row.visitors }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+
+        <section class="stats-card">
+            <h2>Países</h2>
+            {{ _self.share_table(stats.countries, 'countryCode', 'country', 'Sin visitas en este periodo.') }}
+        </section>
+
+        <section class="stats-card">
+            <h2>Dispositivos</h2>
+            {{ _self.share_table(stats.devices, 'device', 'device', 'Sin visitas en este periodo.') }}
+        </section>
+
+        <section class="stats-card">
+            <h2>Obras más abiertas</h2>
+            {{ _self.artworks_table(stats.topOpenedArtworks, 'Nadie ha abierto obras en este periodo.') }}
+        </section>
+
+        <section class="stats-card">
+            <h2>Clics a «Ver en tienda»</h2>
+            {{ _self.artworks_table(stats.topShopClickedArtworks, 'Nadie ha pulsado «Ver en tienda» en este periodo.') }}
+        </section>
+
+        <section class="stats-card stats-card--wide">
+            <h2>Páginas más vistas</h2>
+            {% if stats.pages is empty %}
+                <p class="admin-empty">Sin visitas en este periodo.</p>
+            {% else %}
+                <table class="admin-table stats-table">
+                    <thead><tr><th>Página</th><th class="num">Vistas</th><th class="num">Personas</th></tr></thead>
+                    <tbody>
+                        {% for row in stats.pages %}
+                        <tr>
+                            <td><a href="{{ row.path }}" target="_blank" rel="noopener">{{ row.path }}</a></td>
+                            <td class="num">{{ row.pageViews }}</td>
+                            <td class="num">{{ row.visitors }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+    </div>
+
+    <p class="stats-footnote">
+        Cada visitante se cuenta una vez por día y se asigna al origen de su primera página.
+        «Directo» incluye a quien escribe la dirección y a quien llega desde apps que no dicen de dónde viene
+        (WhatsApp, correo…). No se usan cookies ni se guardan direcciones IP. Tus propias visitas con la sesión
+        del admin abierta no se cuentan.
+    </p>
+{% endblock %}
