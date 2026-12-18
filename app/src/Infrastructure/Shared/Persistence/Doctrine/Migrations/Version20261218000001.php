@@ -22,7 +22,6 @@ final class Version20261218000001 extends AbstractMigration
             path          VARCHAR(500) NOT NULL,
             source        VARCHAR(20)  NOT NULL,
             referrer_host VARCHAR(255) DEFAULT NULL,
-            country_code  VARCHAR(2)   DEFAULT NULL,
             device        VARCHAR(10)  NOT NULL,
             visitor_hash  VARCHAR(64)  NOT NULL,
             is_landing    TINYINT(1)   NOT NULL,

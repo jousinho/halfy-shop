@@ -91,7 +91,6 @@ final class GetStatsServiceTest extends TestCase
             'hourlyVisits'           => [],
             'visitorsBySource'       => [],
             'visitorsByReferrerHost' => [],
-            'visitorsByCountry'      => [],
             'visitorsByDevice'       => [],
             'topPages'               => [],
             'topArtworks'            => [],

@@ -8,7 +8,7 @@ use App\Domain\Analytics\ValueObject\DateRange;
 use App\Domain\Analytics\ValueObject\InteractionType;
 
 /**
- * A visitor is attributed to the source, country and device of their first page view of the day.
+ * A visitor is attributed to the source and device of their first page view of the day.
  */
 interface AnalyticsReadModel
 {
@@ -26,9 +26,6 @@ interface AnalyticsReadModel
 
     /** @return list<array{host: string, source: string, visitors: int}> */
     public function visitorsByReferrerHost(DateRange $range, int $limit): array;
-
-    /** @return list<array{countryCode: ?string, visitors: int}> */
-    public function visitorsByCountry(DateRange $range): array;
 
     /** @return list<array{device: string, visitors: int}> */
     public function visitorsByDevice(DateRange $range): array;

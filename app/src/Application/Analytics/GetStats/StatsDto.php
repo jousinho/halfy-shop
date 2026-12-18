@@ -14,7 +14,6 @@ final class StatsDto
      * @param list<array{key: string, label: string, pageViews: int, visitors: int, instagramVisitors: int}> $timeline
      * @param list<array{source: string, visitors: int, share: float}> $sources
      * @param list<array{host: string, source: string, visitors: int}> $referrers
-     * @param list<array{countryCode: ?string, visitors: int, share: float}> $countries
      * @param list<array{device: string, visitors: int, share: float}> $devices
      * @param list<array{path: string, pageViews: int, visitors: int}> $pages
      * @param list<array{artworkId: string, title: ?string, imageFilename: ?string, interactions: int, visitors: int, instagramVisitors: int}> $topOpenedArtworks
@@ -27,7 +26,6 @@ final class StatsDto
         public readonly array $timeline,
         public readonly array $sources,
         public readonly array $referrers,
-        public readonly array $countries,
         public readonly array $devices,
         public readonly array $pages,
         public readonly array $topOpenedArtworks,
@@ -40,7 +38,6 @@ final class StatsDto
      * @param list<array{key: string, label: string, pageViews: int, visitors: int, instagramVisitors: int}> $timeline
      * @param list<array{source: string, visitors: int, share: float}> $sources
      * @param list<array{host: string, source: string, visitors: int}> $referrers
-     * @param list<array{countryCode: ?string, visitors: int, share: float}> $countries
      * @param list<array{device: string, visitors: int, share: float}> $devices
      * @param list<array{path: string, pageViews: int, visitors: int}> $pages
      * @param list<array{artworkId: string, title: ?string, imageFilename: ?string, interactions: int, visitors: int, instagramVisitors: int}> $topOpenedArtworks
@@ -53,7 +50,6 @@ final class StatsDto
         array $timeline,
         array $sources,
         array $referrers,
-        array $countries,
         array $devices,
         array $pages,
         array $topOpenedArtworks,
@@ -61,7 +57,7 @@ final class StatsDto
     ): self {
         return new self(
             $range, $summary, $timelineGranularity, $timeline, $sources, $referrers,
-            $countries, $devices, $pages, $topOpenedArtworks, $topShopClickedArtworks,
+            $devices, $pages, $topOpenedArtworks, $topShopClickedArtworks,
         );
     }
 

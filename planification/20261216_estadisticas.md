@@ -8,14 +8,14 @@ Implementado en la rama `estadisticas` (2026-12-18). Pendiente de revisión y co
   de cada visitante en las consultas, se guarda al escribir: columna `page_views.is_landing`.
   Tests de integración verificados contra un contenedor `mariadb:5.5`.
 - Endpoint de eventos: `POST /{_locale}/e` (las rutas públicas llevan prefijo de idioma).
-- La descarga de GeoLite2 usa la API nueva de MaxMind: necesita `MAXMIND_ACCOUNT_ID` + `MAXMIND_LICENSE_KEY`.
 - Sin retención automática: `app:analytics:purge <fecha>` manual.
 - Al pulsar un día del gráfico se filtra a ese día y se ve por horas (sin parámetro extra).
 - **Orígenes simplificados** (decidido 2026-12-18): solo Instagram tiene detección especial. El resto de redes
   (Pinterest, TikTok, Facebook…) aparecen como «Otras webs» con su dominio en «Webs de procedencia».
   Fuentes: `instagram`, `search`, `referral`, `internal`, `direct`.
 - Rango máximo en el admin: 366 días.
-- Nombres de país en español con `symfony/intl` (el ICU del servidor puede no traerlos).
+- **País descartado** (decidido 2026-12-18): a la clienta no le interesa. Sin MaxMind, sin columna
+  `country_code`, sin `geoip2/geoip2` ni `symfony/intl`. Las secciones de país de este plan quedan obsoletas.
 - `date.timezone=Europe/Madrid` en `public/.user.ini` (el día del hash y el gráfico por horas dependen de ello).
 
 ---
@@ -283,9 +283,7 @@ Reviewer → avisar al usuario → commit con su OK.
 
 ## Tareas fuera del código (para la clienta / deploy)
 
-- [ ] Crear cuenta gratuita en MaxMind y generar license key → `MAXMIND_LICENSE_KEY` en `.env.local` del servidor
-- [ ] Tras el deploy, comprobar que `page_views` tiene hashes y países distintos
-- [ ] Tarea programada en Plesk: update GeoIP (semanal)
+- [ ] Tras el deploy, comprobar que `page_views` tiene hashes distintos
 - [ ] Añadir párrafo en la política de privacidad: analítica propia, sin cookies, sin guardar IPs
 - [ ] Recordarle que Instagram Insights (cuenta profesional) muestra por reel las visitas al perfil
       y los toques en el enlace externo → complementa estos datos

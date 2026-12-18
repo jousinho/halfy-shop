@@ -32,7 +32,6 @@ final class GetStatsService
             $this->buildTimeline($range),
             $this->withShare($sources, $knownOriginVisitors),
             $this->readModel->visitorsByReferrerHost($range, self::REFERRERS_LIMIT),
-            $this->withShare($this->readModel->visitorsByCountry($range), $visitors),
             $this->withShare($this->readModel->visitorsByDevice($range), $visitors),
             $this->readModel->topPages($range, self::PAGES_LIMIT),
             $this->readModel->topArtworks($range, InteractionType::ArtworkOpened, self::ARTWORKS_LIMIT),

@@ -39,7 +39,6 @@
                     <td>
                         {% if labelFilter == 'source' %}{{ raw|traffic_source_label }}
                         {% elseif labelFilter == 'device' %}{{ raw|device_label }}
-                        {% elseif labelFilter == 'country' %}{{ raw|country_name }}
                         {% else %}{{ raw }}{% endif %}
                         <div class="stats-share"><span style="width: {{ row.share }}%"></span></div>
                     </td>
@@ -169,11 +168,6 @@
                     </tbody>
                 </table>
             {% endif %}
-        </section>
-
-        <section class="stats-card">
-            <h2>Países</h2>
-            {{ _self.share_table(stats.countries, 'countryCode', 'country', 'Sin visitas en este periodo.') }}
         </section>
 
         <section class="stats-card">

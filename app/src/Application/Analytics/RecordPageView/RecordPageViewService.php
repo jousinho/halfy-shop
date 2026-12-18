@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Application\Analytics\RecordPageView;
 
-use App\Application\Analytics\Shared\GeoIpLocator;
 use App\Domain\Analytics\Entity\PageView;
 use App\Domain\Analytics\Repository\PageViewRepository;
 use App\Domain\Analytics\Service\BotDetector;
@@ -17,7 +16,6 @@ final class RecordPageViewService
 {
     public function __construct(
         private readonly PageViewRepository $pageViewRepository,
-        private readonly GeoIpLocator $geoIpLocator,
         private readonly BotDetector $botDetector,
         private readonly DeviceDetector $deviceDetector,
         private readonly TrafficSourceResolver $trafficSourceResolver,
@@ -58,7 +56,6 @@ final class RecordPageViewService
             $command->occurredOn,
             $command->path,
             $this->trafficSourceResolver->resolve($command->userAgent, $command->referer, $command->ownHost),
-            $this->geoIpLocator->countryFor($command->ip),
             $this->deviceDetector->detect($command->userAgent),
             $visitorHash,
             $this->isLanding($visitorHash),

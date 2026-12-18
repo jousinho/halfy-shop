@@ -36,16 +36,13 @@ class PageView
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $referrerHost;
 
-    #[ORM\Column(type: 'string', length: 2, nullable: true)]
-    private ?string $countryCode;
-
     #[ORM\Column(type: 'string', length: 10, enumType: DeviceType::class)]
     private DeviceType $device;
 
     #[ORM\Column(type: 'string', length: 64)]
     private string $visitorHash;
 
-    /** First page view of the visitor that day: carries the origin, country and device of the visit. */
+    /** First page view of the visitor that day: carries the origin and device of the visit. */
     #[ORM\Column(type: 'boolean')]
     private bool $isLanding;
 
@@ -54,7 +51,6 @@ class PageView
         \DateTimeImmutable $occurredOn,
         string $path,
         TrafficOrigin $origin,
-        ?string $countryCode,
         DeviceType $device,
         VisitorHash $visitorHash,
         bool $isLanding,
@@ -64,7 +60,6 @@ class PageView
         $this->path         = mb_substr($path, 0, self::MAX_PATH_LENGTH);
         $this->source       = $origin->source();
         $this->referrerHost = $origin->referrerHost() !== null ? mb_substr($origin->referrerHost(), 0, self::MAX_HOST_LENGTH) : null;
-        $this->countryCode  = self::normalizeCountryCode($countryCode);
         $this->device       = $device;
         $this->visitorHash  = $visitorHash->value();
         $this->isLanding    = $isLanding;
@@ -75,23 +70,11 @@ class PageView
         \DateTimeImmutable $occurredOn,
         string $path,
         TrafficOrigin $origin,
-        ?string $countryCode,
         DeviceType $device,
         VisitorHash $visitorHash,
         bool $isLanding,
     ): self {
-        return new self($id, $occurredOn, $path, $origin, $countryCode, $device, $visitorHash, $isLanding);
-    }
-
-    private static function normalizeCountryCode(?string $countryCode): ?string
-    {
-        if ($countryCode === null) {
-            return null;
-        }
-
-        $code = strtoupper(trim($countryCode));
-
-        return preg_match('/^[A-Z]{2}$/', $code) === 1 ? $code : null;
+        return new self($id, $occurredOn, $path, $origin, $device, $visitorHash, $isLanding);
     }
 
     public function id(): PageViewId
@@ -117,11 +100,6 @@ class PageView
     public function referrerHost(): ?string
     {
         return $this->referrerHost;
-    }
-
-    public function countryCode(): ?string
-    {
-        return $this->countryCode;
     }
 
     public function device(): DeviceType

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Infrastructure\EventListener;
 
 use App\Application\Analytics\RecordPageView\RecordPageViewService;
-use App\Application\Analytics\Shared\GeoIpLocator;
 use App\Domain\Analytics\Entity\PageView;
 use App\Domain\Analytics\Repository\PageViewRepository;
 use App\Domain\Analytics\Service\BotDetector;
@@ -118,7 +117,6 @@ final class PageViewListenerTest extends TestCase
     {
         $service = new RecordPageViewService(
             $this->repository,
-            $this->createStub(GeoIpLocator::class),
             new BotDetector(),
             new DeviceDetector(),
             new TrafficSourceResolver(),

@@ -9,21 +9,6 @@ use PHPUnit\Framework\TestCase;
 
 final class AnalyticsTwigExtensionTest extends TestCase
 {
-    public function test_country_name__when_code_is_known__should_return_spanish_name(): void
-    {
-        $this->assertSame('España', (new AnalyticsTwigExtension())->countryName('ES'));
-    }
-
-    public function test_country_name__when_code_is_null__should_return_desconocido(): void
-    {
-        $this->assertSame('Desconocido', (new AnalyticsTwigExtension())->countryName(null));
-    }
-
-    public function test_country_name__when_code_is_not_a_country__should_return_the_code(): void
-    {
-        $this->assertSame('EU', (new AnalyticsTwigExtension())->countryName('EU'));
-    }
-
     public function test_device_label__when_device_is_mobile__should_return_movil(): void
     {
         $this->assertSame('Móvil', (new AnalyticsTwigExtension())->deviceLabel('mobile'));

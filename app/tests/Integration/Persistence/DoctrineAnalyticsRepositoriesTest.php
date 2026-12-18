@@ -106,7 +106,6 @@ final class DoctrineAnalyticsRepositoriesTest extends IntegrationTestCase
             $occurredOn,
             '/es/',
             TrafficOrigin::create(TrafficSource::Direct, null),
-            'ES',
             DeviceType::Mobile,
             $this->hashFor($visitor, $occurredOn->format('Y-m-d')),
             true,

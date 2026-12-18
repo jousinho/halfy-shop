@@ -138,22 +138,6 @@ final class DbalAnalyticsReadModelTest extends IntegrationTestCase
         $this->assertSame(1, $this->readModel->countInteractions($this->week(), InteractionType::ShopClicked));
     }
 
-    public function test_visitors_by_country__when_visitors_from_several_countries__should_count_landings_per_country(): void
-    {
-        $this->visit('ana', '2026-12-18 10:00', '/es/', TrafficSource::Instagram, country: 'ES');
-        $this->visit('ana', '2026-12-18 10:01', '/es/sobre-mi', TrafficSource::Internal, country: 'ES');
-        $this->visit('tom', '2026-12-18 11:00', '/en/', TrafficSource::Direct, country: 'GB');
-        $this->visit('bot', '2026-12-18 12:00', '/es/', TrafficSource::Direct, country: null);
-
-        $countries = $this->readModel->visitorsByCountry($this->week());
-
-        $this->assertEqualsCanonicalizing([
-            ['countryCode' => 'ES', 'visitors' => 1],
-            ['countryCode' => 'GB', 'visitors' => 1],
-            ['countryCode' => null, 'visitors' => 1],
-        ], $countries);
-    }
-
     public function test_visitors_by_device__when_mobile_and_desktop_visitors__should_count_landings_per_device(): void
     {
         $this->visit('ana', '2026-12-18 10:00', '/es/', TrafficSource::Instagram, device: DeviceType::Mobile);
@@ -194,7 +178,6 @@ final class DbalAnalyticsReadModelTest extends IntegrationTestCase
         string $path,
         TrafficSource $source,
         ?string $referrerHost = null,
-        ?string $country = 'ES',
         DeviceType $device = DeviceType::Mobile,
     ): void
     {
@@ -206,7 +189,6 @@ final class DbalAnalyticsReadModelTest extends IntegrationTestCase
             $occurredOn,
             $path,
             TrafficOrigin::create($source, $referrerHost),
-            $country,
             $device,
             $hash,
             !$this->pageViews->existsForVisitor($hash),

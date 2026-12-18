@@ -116,23 +116,6 @@ final class DbalAnalyticsReadModel implements AnalyticsReadModel
         ], $rows);
     }
 
-    public function visitorsByCountry(DateRange $range): array
-    {
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT country_code, COUNT(*) AS visitors
-            FROM page_views
-            WHERE is_landing = 1 AND occurred_on >= :from AND occurred_on < :to
-            GROUP BY country_code
-            ORDER BY visitors DESC, country_code',
-            $this->rangeParams($range),
-        );
-
-        return array_map(fn (array $row) => [
-            'countryCode' => $row['country_code'] !== null ? (string) $row['country_code'] : null,
-            'visitors'    => (int) $row['visitors'],
-        ], $rows);
-    }
-
     public function visitorsByDevice(DateRange $range): array
     {
         $rows = $this->connection->fetchAllAssociative(
