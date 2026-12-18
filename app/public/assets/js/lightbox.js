@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function initLightbox() {
     if (typeof GLightbox === 'undefined') return;
 
-    GLightbox({
+    const lightbox = GLightbox({
         selector: '.glightbox',
         touchNavigation: true,
         loop: true,
@@ -20,6 +20,10 @@ function initLightbox() {
         afterSlideLoad: () => {
             preventSwipeCloseOnDesc();
         },
+    });
+
+    lightbox.on('slide_changed', ({ current }) => {
+        window.halfyAnalytics?.artworkOpened(current.trigger);
     });
 }
 

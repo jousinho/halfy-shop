@@ -65,6 +65,20 @@ BIGCARTEL_FEED_URL=https://annapownall.bigcartel.com/products.xml
 CONTACT_EMAIL=<email de Anna>
 ```
 
+### Estadísticas de visitas
+
+- [ ] Ejecutar migrations (crea `page_views` y `artwork_interactions`)
+- Purga manual si algún día hace falta: `bin/console app:analytics:purge --older-than="-24 months" --force`
+- Ojo: `.user.ini` solo aplica a la web (PHP-FPM). En consola/tareas programadas añadir
+  `-d date.timezone=Europe/Madrid` al comando PHP si importa la hora exacta (en la purga apenas importa).
+- [ ] Comprobar que PHP-FPM usa la hora de Madrid (`date.timezone` en `public/.user.ini`): la hora de la última
+  visita en `/admin/estadisticas` debe coincidir con la hora real. Si sale desplazada 1–2 h, `.user.ini` no se
+  está leyendo → configurarlo en Plesk → *Configuración de PHP* → `date.timezone = Europe/Madrid`
+- [ ] Tras unas visitas, comprobar en `/admin/estadisticas` que salen varios visitantes distintos
+  (si todo sale como 1 visitante → la IP real no llega a PHP, revisar `trusted_proxies`)
+- Sin cookies ni IPs guardadas → no hace falta banner. Añadir una línea en la política de privacidad.
+- Mientras el modo mantenimiento esté activo, el público no ve páginas → no habrá estadísticas.
+
 ---
 
 ## Fase 4 — Go live ⏳ PENDIENTE (cuando Anna dé el OK)
